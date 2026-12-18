@@ -4,12 +4,17 @@
 Idempotent: any model whose target already exists is skipped, so re-running
 this after an interrupted download only fetches what's missing.
 
-Two model sets:
-  --minimal   ja/en core only: ReazonSpeech (ja), whisper-tiny (LID + en
-              fallback via VAD), Silero VAD, Japanese punctuation. ~1.1 GB.
-  (default)   Everything the runtime routing in asr_engine.py can reach:
-              minimal + zh/ko/yue/multilingual-EU/1600-language-fallback ASR,
-              speaker embeddings, and ja->en/zh/ko translation. ~3.1 GB.
+Model sets (pick one):
+  --minimal     ja/en core only: ReazonSpeech (ja), whisper-tiny (LID + en
+                fallback via VAD), Silero VAD, Japanese punctuation. ~1.1 GB.
+  --ja-en-only  everything for a ja+en-only install (~1.6 GB): minimal +
+                en tier v2 (Parakeet v2), 4-class ja punctuation, FuguMT
+                ja->en translation, and the GTCRN denoiser used by
+                scripts/eval_noise.py --denoise. Skips every other-language
+                ASR route, speaker embeddings, and ja->zh/ko translation.
+  (default)     Everything the runtime routing in asr_engine.py can reach:
+                minimal + zh/ko/yue/multilingual-EU/1600-language-fallback ASR,
+                speaker embeddings, and ja->en/zh/ko translation. ~3.1 GB.
 
 Add --eval-baselines to additionally fetch two extra models that are only
 used as comparison baselines by scripts/eval_accuracy.py and
@@ -269,6 +274,12 @@ def main():
                      help="only download the ja/en core (~1.1GB): ReazonSpeech, whisper-tiny, "
                           "Silero VAD, Japanese punctuation. Skips zh/ko/yue/EU/omnilingual "
                           "ASR, speaker embeddings, and translation models.")
+    ap.add_argument("--ja-en-only", action="store_true",
+                     help="everything relevant to ja+en without other languages (~1.6GB): "
+                          "--minimal set + --en-parakeet-v2 + --punct-4class + GTCRN denoiser "
+                          "(models/gtcrn/gtcrn_simple.onnx, used by scripts/eval_noise.py --denoise). "
+                          "Skips zh/ko/yue/EU/omnilingual ASR, speaker embeddings, and "
+                          "ja->zh/ko translation models.")
     ap.add_argument("--eval-baselines", action="store_true",
                      help="also download 2 extra models (~1GB) used only by scripts/eval_accuracy.py "
                           "and scripts/make_realset_zhko.py as comparison baselines -- not needed "
@@ -302,7 +313,14 @@ def main():
 
     os.makedirs(MODELS_DIR, exist_ok=True)
 
-    total_gb = "~1.1GB" if args.minimal else ("~4.1GB" if args.eval_baselines else "~3.1GB")
+    if args.ja_en_only:
+        total_gb = "~1.6GB (--ja-en-only)"
+    elif args.minimal:
+        total_gb = "~1.1GB"
+    elif args.eval_baselines:
+        total_gb = "~4.1GB"
+    else:
+        total_gb = "~3.1GB"
     if args.en_parakeet_v2:
         total_gb += " + ~460MB (--en-parakeet-v2)"
     if args.punct_4class:
@@ -337,9 +355,36 @@ def main():
         "Japanese punctuation restoration (Mojicast/tohoku-nlp, fp32 only)",
         ignore_patterns=["*.int8.onnx"])
 
-    if args.minimal:
-        print("\n--minimal done. zh/ko/yue/EU/omnilingual ASR, speaker labels, and "
-              "translation are unavailable until you re-run without --minimal.")
+    if args.minimal or args.ja_en_only:
+        if args.ja_en_only:
+            # --- ja/en-only extras (skip by --minimal) ---
+            # en tier v2 (opt-in --en-tier v2)
+            download_and_extract_tarbz2(
+                f"{GITHUB_RELEASES}/{ASR_TAG}/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
+                "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8",
+                "Parakeet TDT 0.6B v2 (en-only, opt-in --en-tier v2)")
+            # 4-class ja punctuation (opt-in --punct-model 4class)
+            download_hf_repo(
+                "oboroge0/hayamimi-punct-ja-4class",
+                "punct-ja-4class-permissive",
+                "4-class ja punctuation model (opt-in --punct-model 4class, MIT)")
+            # GTCRN denoiser (scripts/eval_noise.py --denoise)
+            download_file(
+                f"{GITHUB_RELEASES}/speech-enhancement-models/gtcrn_simple.onnx",
+                os.path.join(MODELS_DIR, "gtcrn", "gtcrn_simple.onnx"),
+                "GTCRN denoiser (scripts/eval_noise.py --denoise, MIT)")
+            # ja->en translation (FuguMT, CC BY-SA 4.0)
+            download_hf_repo(
+                "ishiki-emo/mojicast-fugumt-ja-en-ct2",
+                "mojicast-fugumt-ja-en-ct2",
+                "FuguMT CTranslate2 (ja->en translation, CC BY-SA 4.0 -- see THIRD_PARTY_NOTICES.md)")
+            print("\n--ja-en-only done. zh/ko/yue/EU/omnilingual ASR, speaker labels, "
+                  "and ja->zh/ko translation are unavailable. "
+                  "ja/en ASR, --en-tier v2, --punct-model 4class, --translate en, "
+                  "and eval_noise --denoise are all available.")
+        else:
+            print("\n--minimal done. zh/ko/yue/EU/omnilingual ASR, speaker labels, and "
+                  "translation are unavailable until you re-run without --minimal.")
         download_opt_ins(args)
         return
 

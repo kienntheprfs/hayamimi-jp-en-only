@@ -19,6 +19,7 @@ weights** -- one of them is share-alike, not permissive.
 | `omnilingual-300m-ctc-int8` (Meta Omnilingual ASR 300M CTC, ~1600-language fallback) | Meta AI | Apache-2.0 | [facebook/omniASR-CTC-300M](https://huggingface.co/facebook/omniASR-CTC-300M) / [facebookresearch/omnilingual-asr](https://github.com/facebookresearch/omnilingual-asr), ONNX export packaged by k2-fsa/sherpa-onnx |
 | `sherpa-onnx-whisper-tiny` (spoken-language ID) | OpenAI | MIT | [openai/whisper](https://github.com/openai/whisper), ONNX export packaged by k2-fsa/sherpa-onnx |
 | `silero_vad.onnx` (voice activity detection) | Silero Team | MIT | [snakers4/silero-vad](https://github.com/snakers4/silero-vad), packaged by k2-fsa/sherpa-onnx |
+| `gtcrn/gtcrn_simple.onnx` (GTCRN speech denoiser, `eval_noise.py --denoise` A/B; included in `--ja-en-only`) | GTCRN authors, packaged by k2-fsa/sherpa-onnx | MIT | sherpa-onnx `speech-enhancement-models` GitHub release |
 | `campplus_sv.onnx` (CAM++ speaker embedding, `--speakers`) | Alibaba DAMO Academy / 3D-Speaker | Apache-2.0 | [modelscope/3D-Speaker](https://github.com/modelscope/3D-Speaker), packaged by k2-fsa/sherpa-onnx |
 
 ## Text models

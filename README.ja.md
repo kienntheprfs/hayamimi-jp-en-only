@@ -181,10 +181,18 @@ python -m venv .venv
 ```
 
 `scripts/download_models.py`は約3.1GB分のモデルを`models/`（git管理外）にダウンロードします。
-`--minimal`を付けると日本語と英語だけの約1.1GB構成になります。上記2つのオプトイン
-ティアは個別のフラグで追加します: `--en-parakeet-v2`（+約460MB、`--en-tier v2`用）と
-`--punct-4class`（+約40MB、`--punct-model 4class`用）。どちらも`--minimal`と併用でき、
-省略されません。各モデルのライセンスは`THIRD_PARTY_NOTICES.md`にまとめてあります。
+インストールサイズは3通りから選べます:
+
+| フラグ | サイズ | 内容 |
+|---|---|---|
+| `--minimal` | 約1.1GB | 日英コアのみ: ReazonSpeech（ja音声認識）、whisper-tiny（言語判定）、Silero VAD、日本語句読点（BERT） |
+| `--ja-en-only` | 約1.6GB | 日英のみの全面構成: 上記コアに`--en-tier v2`（Parakeet v2）、`--punct-model 4class`、ja→en翻訳（FuguMT）、GTCRNデノイザ（`eval_noise.py --denoise`用）を追加。zh/ko/yue/EU/omnilingual音声認識、話者ラベル、ja→zh/ko翻訳は含めない |
+| （既定） | 約3.1GB | ランタイムが到達できるすべて: 全言語、`--speakers`、全翻訳ターゲット |
+
+上記2つのオプトインティアは個別のフラグで追加します: `--en-parakeet-v2`（+約460MB、
+`--en-tier v2`用）と`--punct-4class`（+約40MB、`--punct-model 4class`用）。どちらも
+`--minimal`や`--ja-en-only`と併用でき、省略されません（後者は両方とも込み）。
+各モデルのライセンスは`THIRD_PARTY_NOTICES.md`にまとめてあります。
 
 ## CLIリファレンス
 

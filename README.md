@@ -190,11 +190,18 @@ python -m venv .venv
 ```
 
 `scripts/download_models.py` pulls ~3.1GB of pretrained models into
-`models/` (git-ignored). Pass `--minimal` for a ~1.1GB ja/en-only install
-(ReazonSpeech, whisper-tiny, Silero VAD, Japanese punctuation). Two opt-in
-flags add the tiers above: `--en-parakeet-v2` (+~460MB, `--en-tier v2`) and
+`models/` (git-ignored). Three install sizes, pick one:
+
+| Flag | Size | What you get |
+|---|---|---|
+| `--minimal` | ~1.1GB | ja/en core: ReazonSpeech (ja ASR), whisper-tiny (LID), Silero VAD, Japanese punctuation (BERT) |
+| `--ja-en-only` | ~1.6GB | everything for a ja+en-only install: the minimal set **plus** `--en-tier v2` (Parakeet v2), `--punct-model 4class`, ja->en translation (FuguMT), and the GTCRN denoiser (`eval_noise.py --denoise`). Skips zh/ko/yue/EU/omnilingual ASR, speaker labels, and ja->zh/ko translation |
+| (default) | ~3.1GB | everything the runtime can route: all languages, `--speakers`, all translation targets |
+
+Two opt-in flags add the tiers above: `--en-parakeet-v2` (+~460MB, `--en-tier v2`) and
 `--punct-4class` (+~40MB, `--punct-model 4class`); either combines with
-`--minimal` without being dropped. See `THIRD_PARTY_NOTICES.md` for what
+`--minimal` or `--ja-en-only` without being dropped (the latter already
+includes both). See `THIRD_PARTY_NOTICES.md` for what
 each model's license commits you to.
 
 ## CLI reference
